@@ -58,8 +58,7 @@ static void show_log_page(struct session *session, const struct pit417_log_page 
         pit417_text_write(screen, 1, row, 1, "", 80, false, 7);
     char date[24];
     unsigned year = read_le16(page->date + 2);
-    if (year > 1900)
-        year -= 1900;
+    year %= 100;
     snprintf(date, sizeof date, "%02u/%02u/%02u",
         (unsigned)(uint8_t)page->date[0], (unsigned)(uint8_t)page->date[1], year);
     pit417_text_write(screen, 1, 2, 7, date, 0, false, 79);
