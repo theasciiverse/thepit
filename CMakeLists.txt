@@ -35,6 +35,7 @@ function(pit_add_opendoors)
     FetchContent_Declare(OpenDoors
         URL https://github.com/RealDeuce/OpenDoors/releases/download/v6.4.0/OpenDoors-6.4.0-src.tar.gz
         URL_HASH SHA256=0706e88610ff6b1f243cdaf32127edebd54b15e2c4f64ca124b1f8d59c541b24
+        PATCH_COMMAND "${CMAKE_COMMAND}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/opendoors-glyphs.cmake"
         SOURCE_SUBDIR "${opendoors_subdir}")
     FetchContent_MakeAvailable(OpenDoors)
 
