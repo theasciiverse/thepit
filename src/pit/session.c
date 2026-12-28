@@ -2730,7 +2730,7 @@ static bool pterm_village(struct session *session)
             pit417_ansi_show(screen);
             pit417_screen_cursor(screen, PIT417_PROMPT_ROW, column);
         }
-        int key = pit417_pterm_answer(link, "*WTCMAG!LS+-OIX?");
+        int key = pit417_pterm_answer(link, "*WTCMAG!LRS+-OIX?");
         menu_requested = key == '?';
         switch (key) {
         case 'X':
@@ -2740,7 +2740,8 @@ static bool pterm_village(struct session *session)
             if (!pit417_ansi_bank(session, key == '+') || !pit417_page_check(session))
                 return false;
             break;
-        case 'S': {
+        case 'R':
+        case 'S': { /* Older graphics terminals still send S. */
             if (!pit417_show_scene(screen, false, 93))
                 return false;
             pit417_screen_cursor(screen, 16, 61);
