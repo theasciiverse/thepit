@@ -25,7 +25,7 @@ class Game:
         self.stream = pyte.Stream(self.screen)
         if WINDOWS:
             from winpty import PtyProcess
-            self.pty = PtyProcess.spawn(f'"{program}"', dimensions=(rows, columns), env=env)
+            self.pty = PtyProcess.spawn([program], dimensions=(rows, columns), env=env)
         else:
             from ptyprocess import PtyProcessUnicode
             self.pty = PtyProcessUnicode.spawn([program], dimensions=(rows, columns), env=env)
@@ -89,9 +89,6 @@ game.keys("Have at thee!\r", 0.05)
 game.keys("Only a scratch.\r", 0.05)
 time.sleep(0.5)
 game.keys(" ")
-game.wait("PASSWORD") if "PASSWORD" in game.text() else None
-if "FAST LOGON" in game.text():
-    game.keys("y")
 game.wait("MAIN MENU", "<R>etire", "EXIT - THE PIT", "█", "LEVEL 1")
 game.show("main menu")
 game.keys("wh222b", 0.5)
@@ -127,15 +124,20 @@ game.wait("enter the name")
 game.keys("Robin\r", 0.1)
 game.wait("FAST LOGON")
 game.keys("y")
-time.sleep(2)
+game.wait("MAIN MENU")
+game.keys(" ", 1.5)  # the first key takes up an unfinished fight
 game.show("back again")
-for _ in range(80):
+if "OPPONENT" in game.text():
+    print("the fight goes on")
+elif not WINDOWS:  # there the program was killed, not hung up on
+    sys.exit("the fight is gone")
+for _ in range(600):  # pass until the enemy has won
     text = game.text()
-    if not game.pty.isalive() or "MAIN MENU" in text and "<X> EXIT" in text and "OPPONENT" not in text:
+    if not game.pty.isalive() or "<X> EXIT" in text and "OPPONENT" not in text:
         break
-    game.keys("a" if "[*] <A>" in text else " ", 0.1)
-    game.keys("5", 0.1)
+    game.keys("l" if "<L>eave" in text else " ", 0.12)
 if game.pty.isalive():
+    game.show("after the fight")
     game.keys("x")
 game.ended()
 print("ok")
