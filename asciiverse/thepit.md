@@ -19,7 +19,7 @@ A tip from the stands: a **Long Sword** first, armor second, and see the healer 
 
 ## Controls
 
-- Every menu shows its keys in **<brackets>**: **W** weapons, **A** arena, **T** tavern, **M** magic, **G** gambling, **\*** healer, **+** and **-** the bank
+- Every menu shows its keys: **W** weapons, **A** arena, **T** tavern, **M** magic, **G** gambling, **\*** healer, **+** and **-** the bank
 - In the arena: **arrows** or **1** to **9** move, **7 9 1 3** are the diagonals
 - **A** and a direction: attack. **F** and a direction: fire
 - **U** use an item, **B** beg for mercy, **Space** pass
