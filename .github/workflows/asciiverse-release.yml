@@ -5,7 +5,7 @@
 #
 # Tags look like v4.21+20261228-av.1: upstream's version, the date of its last
 # commit in this build, then our packaging release. Linux builds are fully
-# static (Alpine); macOS builds run on a runner of each architecture; Windows
+# static (Alpine); macOS builds run on a runner of each architecture, Windows
 # builds are crossed on Linux. To try the builds without a release:
 #   gh workflow run asciiverse-release.yml -f tag=asciiverse
 
