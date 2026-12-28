@@ -5,6 +5,7 @@
 #include "packedio.h"
 #include "ansi.h"
 #include "ega.h"
+#include "home.h"
 #include "pterm_ui.h"
 
 static const unsigned drink_strength[] = {1, 2, 5, 10};
@@ -216,7 +217,7 @@ static int theft_stop(struct session *session)
     tODInputEvent input;
     if (pit417_ansi_input(&input, 0, GETIN_NORMAL))
         return 1;
-    tODMilliSec delay = od_control.baud && !od_control.od_force_local ? 400 : 50;
+    tODMilliSec delay = od_control.baud && !od_control.od_force_local && !pit417_home ? 400 : 50;
     for (int position = 1; position < 31; ++position) {
         pit417_text_write(screen, 1, 12, 25 + position, "\xb1", 0, false, 75);
         if (session->ega)

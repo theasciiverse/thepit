@@ -4,6 +4,7 @@
 #include "genwrap.h"
 #include "packedio.h"
 #include "ansi.h"
+#include "home.h"
 #include "ega.h"
 #include "pterm_ui.h"
 
@@ -29,6 +30,7 @@ bool pit417_ansi_log_event(struct session *session, const char *action, const ch
                     alias, action, hour, when.tm_min, when.tm_sec, period);
             }
         }
+        pit417_home_log("event", line);
         if (pit417_append_log(session->config.multiline, &when, line, subject ? 9 : 14))
             return true;
     }

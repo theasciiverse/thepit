@@ -10,6 +10,7 @@
 #include "ansi.h"
 #include "combat.h"
 #include "ega.h"
+#include "home.h"
 #include "pterm_ui.h"
 
 enum {
@@ -93,6 +94,7 @@ static void set_combat_message(struct arena *arena, uint8_t attribute, const cha
     va_start(args, format);
     vsnprintf(arena->message, sizeof arena->message, format, args);
     va_end(args);
+    pit417_home_log("combat", arena->message);
     arena->message_attribute = attribute;
 }
 
@@ -1795,7 +1797,9 @@ static void hit_flash(const struct arena *arena, struct position p, bool critica
     for (unsigned i = critical ? 0 : sizeof colors - 1; i < sizeof colors; ++i) {
         star.attribute = colors[i];
         pit417_ansi_show_cell(&session->screen, p.row, p.col, star);
-        if (!session->remote)
+        if (pit417_home)
+            od_sleep(40);
+        else if (!session->remote)
             od_sleep(critical ? 3 : 25);
         else if (session->screen.operator_view)
             od_kernel();
@@ -1866,7 +1870,9 @@ static void animate_missile(const struct arena *arena, struct position from, str
         unsigned frame = style == 0 ? 0 : style == 1 ? (i - 1) % 8 : directional;
         cell.character = missile[frame];
         pit417_ansi_show_cell(screen, p.row, p.col, cell);
-        if (!session->remote)
+        if (pit417_home)
+            od_sleep(25);
+        else if (!session->remote)
             od_sleep(3);
         else if (screen->operator_view)
             od_kernel();

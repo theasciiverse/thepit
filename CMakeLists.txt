@@ -107,6 +107,7 @@ add_library(pit417_store STATIC
     src/pit/crc.c
     src/pit/bulletin.c
     src/pit/data.c
+    src/pit/home.c
     src/pit/players.c
 )
 target_include_directories(pit417_store PUBLIC src/pit)

@@ -6,6 +6,7 @@
 #include "packedio.h"
 #include "ansi.h"
 #include "ega.h"
+#include "home.h"
 #include "pterm_ui.h"
 #include "xpbeep.h"
 
@@ -779,6 +780,10 @@ static void craps_delay(const struct session *session)
         od_sleep(18);
         return;
     }
+    if (pit417_home) {
+        od_sleep(18);
+        return;
+    }
     if (session->remote || session->no_music)
         return;
     const char *player = session->player.bytes;
@@ -889,7 +894,9 @@ static int pull_handle(struct gambling_game *game)
         for (unsigned reel = 0; reel < 3; ++reel)
             draw_reel(screen, reel, 20);
         pit417_ansi_show(screen);
-        if (!session->remote)
+        if (pit417_home)
+            od_sleep(150);
+        else if (!session->remote)
             od_sleep(25);
         pit417_text_copy(screen, 2, 1, 3, 76, 7, 79);
     }
@@ -901,7 +908,9 @@ static int pull_handle(struct gambling_game *game)
         } else if (pit417_text_visible(screen)) {
             draw_reel(screen, reel, game->state.reels[reel]);
             pit417_ansi_show(screen);
-            if (!session->remote)
+            if (pit417_home)
+                od_sleep(150);
+            else if (!session->remote)
                 od_sleep(3);
         }
     }

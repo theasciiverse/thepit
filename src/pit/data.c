@@ -9,6 +9,7 @@
 
 #include "packedio.h"
 #include "data.h"
+#include "home.h"
 #include "term.h"
 
 #define NODE_ENTRY_SIZE 14
@@ -115,7 +116,8 @@ bool pit417_path(char path[PIT417_PATH_SIZE], const char *directory, const char 
 FILE *pit417_open(const char *directory, const char *name, const char *mode)
 {
     char path[PIT417_PATH_SIZE];
-    return pit417_path(path, directory, name, mode[0] != 'r') ? fopen(path, mode) : NULL;
+    FILE *file = pit417_path(path, directory, name, mode[0] != 'r') ? fopen(path, mode) : NULL;
+    return file ? file : pit417_home_open(directory, name, mode);
 }
 
 static bool read_exact(FILE *file, char *bytes, size_t size)

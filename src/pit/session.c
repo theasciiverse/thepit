@@ -20,6 +20,7 @@
 #include "bulletin.h"
 #include "ega.h"
 #include "ega_disp.h"
+#include "home.h"
 #include "pterm_ui.h"
 #include "version.h"
 
@@ -33,6 +34,8 @@ enum {
     PTERM_SYSOP_CHAT = 0x0d, PTERM_CLOSE_CHAT = 256,
     PTERM_TIME_STEP_MINUTES = 5, PTERM_MAX_MINUTES = 720
 };
+
+enum { HOME_MINUTES = 30000 };
 
 static void queue_operator_key(struct session *session, uint16_t scan)
 {
@@ -456,6 +459,12 @@ static bool init_door(const struct pit417_config *config, const struct options *
         return false;
 #endif
     od_init();
+    if (pit417_home) {
+        /* Nobody else is waiting for the line. */
+        od_control.user_timelimit = HOME_MINUTES;
+        od_control.od_disable |= DIS_TIMEOUT;
+        od_control.od_disable_inactivity = TRUE;
+    }
     if (options->mode == LAUNCH_BBS) {
         /* OpenDoors can search again if the file disappears during startup. */
         unsigned expected = drop_formats[config->drop_type];
@@ -472,6 +481,10 @@ static bool init_door(const struct pit417_config *config, const struct options *
     if (options->mode != LAUNCH_BBS && od_control.od_com_method == COM_STDIO && setlocale(LC_CTYPE, "")) {
         od_control.od_cp437_to_utf8_out = !stricmp(nl_langinfo(CODESET), "UTF-8");
         od_set_input_utf8(od_control.od_cp437_to_utf8_out);
+    }
+    if (pit417_home && od_control.od_com_method == COM_STDIO) {
+        od_control.od_cp437_to_utf8_out = TRUE;
+        od_set_input_utf8(TRUE);
     }
 #endif
     od_control.user_ansi = TRUE;
@@ -1002,6 +1015,30 @@ int pit417_ansi_key_at(int row, int col)
 
 bool pit417_ansi_input(tODInputEvent *event, tODMilliSec timeout, WORD flags)
 {
+    if (pit417_home) {
+        uint32_t start = pit417_ansi_session_milliseconds();
+        for (;;) {
+            uint32_t elapsed = pit417_ansi_session_milliseconds() - start;
+            uint32_t left = timeout == OD_NO_TIMEOUT ? 200 : elapsed < timeout ? timeout - elapsed : 0;
+            if (open_session && pit417_home_resized()) {
+                /* The terminal may have dropped or wrapped what it showed. */
+                struct pit417_text *screen = &open_session->screen;
+                od_disp_emu("\033[0m\033[2J", TRUE);
+                od_puttext(1, 1, PIT417_COLUMNS, PIT417_GAME_ROWS, screen->pages[0]);
+                pit417_screen_cursor(screen, screen->cursor_row ? screen->cursor_row : 1,
+                    screen->cursor_column ? screen->cursor_column : 1);
+            }
+            if (od_get_input(event, left > 200 ? 200 : left, flags)) {
+                pit417_home_log_key(event->EventType == EVENT_CHARACTER
+                    ? (unsigned char)event->chKeyPress : 256 + (unsigned char)event->chKeyPress);
+                return true;
+            }
+            if (timeout != OD_NO_TIMEOUT && elapsed >= timeout)
+                return false;
+            if (open_session && open_session->remote && !od_carrier())
+                return false;
+        }
+    }
     if (open_session && open_session->ega && !open_session->remote) {
         struct session *session = open_session;
         uint32_t start = pit417_ansi_session_milliseconds();
@@ -1065,6 +1102,14 @@ bool pit417_ansi_input(tODInputEvent *event, tODMilliSec timeout, WORD flags)
 
 int pit417_ansi_key(void)
 {
+    if (pit417_home) {
+        /* Arrow keys are not Escape followed by other letters. */
+        tODInputEvent key;
+        while (pit417_ansi_input(&key, OD_NO_TIMEOUT, GETIN_NORMAL))
+            if (key.EventType == EVENT_CHARACTER && key.chKeyPress != '\n')
+                return (unsigned char)key.chKeyPress;
+        return 0;
+    }
     if (!open_session || (!open_session->screen.operator_view && !open_session->ega))
         return (unsigned char)od_get_key(TRUE);
     tODInputEvent input;
@@ -1076,7 +1121,7 @@ int pit417_ansi_key(void)
 
 int pit417_ansi_answer(const char *choices)
 {
-    if (!open_session || (!open_session->screen.operator_view && !open_session->ega))
+    if (!pit417_home && (!open_session || (!open_session->screen.operator_view && !open_session->ega)))
         return toupper((unsigned char)od_get_answer(choices));
     int key;
     while ((key = toupper(pit417_ansi_key())) != 0)
@@ -1355,8 +1400,13 @@ static bool sign_up(struct session *session, const char *login, const struct tm 
     pit417_ansi_music(session, MUSIC_CHECK);
     if (!pit417_scene(screen, false, 9) || !pit417_ega_draw(session, 9, true))
         return false;
+    if (pit417_home) {
+        /* BBS music needs a BBS terminal, so don't ask about it. */
+        pit417_text_write(screen, 1, 7, 6, "BBS Music needs a BBS terminal,", 33, false, 31);
+        pit417_text_write(screen, 1, 8, 6, "so this is a quiet game.", 33, false, 31);
+    }
     pit417_ansi_show(screen);
-    profile[PIT417_PROFILE_MUSIC] = yes(8, 41);
+    profile[PIT417_PROFILE_MUSIC] = !pit417_home && yes(8, 41);
 
     show_signup_menu_choices(screen, profile[PIT417_PROFILE_MUSIC] != 0);
     pit417_screen_cursor(screen, 10, 76);
@@ -3780,6 +3830,8 @@ static void show_departure(struct session *session, const char *reason)
     }
     pit417_text_write(screen, 1, 9, 23, reason, 38, true, 62);
     text_at(screen, 11, 34, minutes, 14);
+    if (pit417_home)
+        pit417_text_write(screen, 1, 11, 24, "", 36, false, 14);
     pit417_ansi_show(screen);
     const struct pit417_cell block = {0xdb, 4};
     for (int column = 26; column <= 56; ++column) {
@@ -3943,15 +3995,16 @@ static const char *play(struct session *session, const struct options *options)
 
     clear_startup_screen(&session->screen);
     show_load_status(session);
-    if (!pit417_scene(&session->screen, false, 3))
+    if (!pit417_home && !pit417_scene(&session->screen, false, 3))
         return "Cannot display the 4.17 opening scene.";
     if (session->ega) {
         if (!show_ega_opening(session, login))
             return "Cannot display the 4.17 EGA opening scene.";
-    } else {
+    } else if (!pit417_home) {
         show_opening(session, text_only);
     }
-    enum pit417_pterm_activation activation = read_opening(session, text_only);
+    enum pit417_pterm_activation activation = pit417_home ? PIT417_PTERM_ANSI
+        : read_opening(session, text_only);
     if (activation == PIT417_PTERM_FAILED)
         return "Cannot complete the 4.17 opening prompt.";
     if (activation == PIT417_PTERM_REJECTED)
@@ -4111,7 +4164,8 @@ static void usage(FILE *stream)
     fputs("The PIT! " PIT_VERSION "\n"
           "Copyright 1990-92 by James R. Berry and Midas Touch Software\n"
           "GPL version 2 or later. See COPYING.\n"
-          "Usage: PIT [/LOCAL"
+          "Without arguments PIT starts a game in this terminal.\n"
+          "Usage as a BBS door: PIT [/LOCAL"
 #ifdef ODPLAT_NIX
           " | /STDIO"
 #endif
@@ -4135,13 +4189,21 @@ static void return_to_bbs(int status)
 int main(int argc, char **argv)
 {
     for (int i = 1; i < argc; ++i) {
-        if (!stricmp(argv[i], "/HELP") || !strcmp(argv[i], "?")) {
+        if (!stricmp(argv[i], "/HELP") || !strcmp(argv[i], "--help") || !strcmp(argv[i], "?")) {
             usage(stdout);
             return 0;
         }
     }
     struct options options = {0};
-    if (!parse_options(&options, argc, argv)) {
+    if (argc == 1) {
+        const char *problem = pit417_home_begin(argv[0]);
+        if (problem) {
+            fprintf(stderr, "%s\n", problem);
+            return 1;
+        }
+        options.mode = LAUNCH_LOCAL;
+        options.local_text = options.no_music = true;
+    } else if (!parse_options(&options, argc, argv)) {
         usage(stderr);
         return 1;
     }
@@ -4165,6 +4227,12 @@ int main(int argc, char **argv)
     }
 
     bool opened = false;
+    if (pit417_home) {
+        session->config.max_minutes = HOME_MINUTES;
+        session->config.show_time = false;
+        if (!error)
+            pit417_home_terminal();
+    }
     if (!error) {
         xp_randomize();
         opened = init_door(&session->config, &options);
