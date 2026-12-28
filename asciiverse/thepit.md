@@ -26,7 +26,7 @@ A tip from the stands: a **Long Sword** first, armor second, and see the healer 
 - **C** challenge another player, **L** the log, **I** instructions
 - **R** retire and start over, **X** save and leave
 
-Close the window in the middle of a fight and the fight will be there when you come back. No running from a Troll.
+Your fighter is saved when you leave with **X**, ready for tomorrow.
 
 ## History
 

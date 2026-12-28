@@ -26,7 +26,7 @@ The full manual is [PLAYER.DOC](data/DOCS/PLAYER.DOC).
 
 ## Your files
 
-Fighters, the log of battles and unfinished fights are in `$XDG_STATE_HOME/thepit` (default `~/.local/state/thepit`, on Windows `%LOCALAPPDATA%\thepit`). If the window closes in the middle of a fight, the fight waits for you.
+Fighters, the log of battles and unfinished fights are in `$XDG_STATE_HOME/thepit` (default `~/.local/state/thepit`, on Windows `%LOCALAPPDATA%\thepit`). On Linux and macOS, a fight waits for you if the window closes in the middle of it. On Windows the fight is lost, the fighter is not: leave with `X`.
 
 `LOG_LEVEL=info thepit 2>thepit.log` writes a session log; `debug` adds keys.
 
