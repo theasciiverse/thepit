@@ -10,11 +10,13 @@ upstream's.
 
 ## Texts
 
-- **Taunts** (`data/GAME/DEFAULT.PIT`): 35 of the lines that enemies call out
+- **Taunts** (`data/GAME/DEFAULT.PIT`): 41 of the lines that enemies call out
   are replaced by new ones in the same voice. The old ones were sexual, crude
-  about the body, swearing, or, in one case, creepy towards children. The
-  fields are cleared to the end, so nothing of old lines is left behind them.
-  Names, weapons and numbers are the same.
+  about the body, swearing, demeaning towards women or foreigners, or, in one
+  case, creepy towards children. The fields are cleared to the end, so nothing
+  of old lines is left behind them.
+  The first Trainee is called Squire now (also in `docs/leveling-guide.md`).
+  All other names, the weapons and the numbers are the same.
 - **Retire** (`data/PIT.MNU`, `PIT.TLF`, `PIT.RLF`, `INSTRUCT.TLF`, `PIT.GLF`,
   `INSTRUCT.GLF`, `data/DOCS/PLAYER.DOC`, `src/pit/session.c`): the choice that
   starts a player over is called Retire, on key `R`, in the menu, its window,

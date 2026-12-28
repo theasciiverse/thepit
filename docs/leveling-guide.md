@@ -8,7 +8,7 @@ The ranges below assume a fresh character who heals between fights, stocks arrow
 
 | Your level | Arena group | What to take and when to move on |
 |---|---|---|
-| 1–2 | **A · Trainees** | **Short Sword** from Killer and **Leather** from Thug or Killer. Slave's **Throwing Knife** fires twice without using ammunition. The **Sling** reaches one tile farther, fires once, and needs bullets. The knife is the better starter if you get it first. |
+| 1–2 | **A · Trainees** | **Short Sword** from Killer and **Leather** from Thug or Killer. Squire's **Throwing Knife** fires twice without using ammunition. The **Sling** reaches one tile farther, fires once, and needs bullets. The knife is the better starter if you get it first. |
 | 3–7 | **B · Warriors** | Gladiator has the **Halberd**. Viking has both **Chain Mail** and the **Long Comp. Bow**. Those are the three targets. The bow fires twice and reaches 10 tiles, so start carrying arrows. |
 | 8–11 | **C · Veterans** | Archer's **Great Bow** reaches 12 tiles. Elite Guard has the **Great Sword**, and Champion has the **+1 BattleAxe** and **+1 Plate Armor**. The axe gives +5 to hit. Keep the Great Sword if you already hit reliably. Veterans get two attacks, so stay with Warriors until your own second attack at level 10 if you struggle here. |
 | 12–19 | **D · Elves** | The level-18 Elven Warrior carries the **+2 Great Bow** and **Armor of Ancients**. The level-19 Warrior has **Holy Plate Armor**. Elven Champion has **Supreme Platemail** (120 defense), a **+2 Halberd**, and a **+3 Long Bow**. Aim for Supreme Platemail. Keep the +2 Great Bow for its 12-tile reach if you prefer it to the six-tile +3 Long Bow. |
